@@ -1,103 +1,43 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+우드원 홈페이지 리뉴얼. 목적은 검색(네이버·구글) 노출, 제품 소개, 상담 연결이다.
 
-## Commands
+## 스택
+Astro 7(정적 출력), TypeScript, Tailwind CSS 4, Content Collections, Pretendard, Playwright, Lighthouse CI, Netlify.
+pnpm 10과 Node 24는 `package.json`에 고정되어 있다. 명령어는 README.md 참고.
 
-```bash
-pnpm dev        # Start development server at http://localhost:3000
-pnpm build      # Build for production
-pnpm start      # Start production server
-pnpm lint       # Run ESLint
+## 구조
+```
+src/
+├── assets/          이미지 원본 (빌드 때 최적화됨)
+├── components/      .astro 컴포넌트
+├── config/          회사 정보 등 상수
+├── content/         제품 데이터 (products.json)
+├── content.config.ts  데이터 스키마
+├── layouts/         BaseLayout: head, SEO 메타
+├── pages/           URL과 1:1 대응
+└── styles/          global.css: 디자인 토큰
+public/              그대로 배포되는 파일 (robots.txt, 소유확인 파일, 파비콘)
+tests/               Playwright 테스트
 ```
 
-This project uses **pnpm** as the package manager (see `pnpm-workspace.yaml`).
+## 규칙
+- **이미지**: 콘텐츠 이미지는 `src/assets/`에 두고 `astro:assets`의 `<Picture formats={['avif','webp']}>`로 출력한다. `public/`에 두면 최적화되지 않는다. `sizes`와 `alt`를 반드시 지정하고, 첫 화면의 주요 이미지에만 `priority`를 준다.
+- **제품 사진**: 폭 750~1800px의 세로형이 대부분이다. 전체 화면 배경으로 확대하지 않는다.
+- **제품 데이터**: `line`은 분류용 폭이고 실제 치수는 `spec`이다(14개 제품에서 서로 다름). 컬렉션은 id 순으로 나오므로 목록은 `line`으로 정렬한다.
+- **페이지**: 모두 `BaseLayout`을 쓰고 고유한 `title`과 `description`을 넣는다.
+- **JS**: 기본은 `.astro`와 CSS로 만든다. 동작이 필요하면 `<script>`를 먼저 쓰고, React는 필요가 확인될 때만 추가한다.
+- **회사 정보**: `src/config/company.ts`만 수정한다. 화면에 직접 적지 않는다.
+- **사실 확인**: 우드원은 수입·유통사다. 확인되지 않은 문구(예: "국내산 원목")를 쓰지 않는다.
 
-## Tech Stack
+## 필요할 때 추가하기로 한 것
+제목용 명조체와 GSAP(디자인 단계), Netlify Forms 문의 폼(페이지 구현 단계).
 
-- **Next.js 16** with App Router
-- **React 19**
-- **TypeScript** (strict mode)
-- **Tailwind CSS v4** — configured via `@import "tailwindcss"` in `globals.css` and PostCSS; no `tailwind.config.js` file
-- **ESLint 9** with flat config (`eslint.config.mjs`) using `eslint-config-next` core web vitals + TypeScript rules
-- **shadcn/ui** (new-york style, RSC enabled) — components install to `src/shared/ui/`
+## 제품 상세 URL을 정하기 전에 확인
+- `line`과 `spec`의 폭이 크게 다른 제품(125↔190, 240↔190 등)은 우드원에 확인
+- 원본 표기 정리: `WC Brich Natural`(Birch 오타 추정, id에도 포함), `헤링본가능`/`헤링본시공 가능`
 
-## Architecture: Feature-Sliced Design (FSD) + Next.js App Router
-
-### Directory Structure
-
-```
-woodone-renewal/
-├── app/                      # Next.js App Router (routing ONLY — no UI logic)
-│   ├── layout.tsx            # Root layout
-│   ├── page.tsx              # Home route entry point
-│   ├── products/             # Product catalog routes
-│   │   ├── page.tsx
-│   │   ├── loading.tsx
-│   │   └── [slug]/
-│   │       ├── page.tsx
-│   │       └── loading.tsx
-│   ├── projects/             # 시공 사례 routes
-│   ├── about/
-│   ├── contact/
-│   ├── not-found.tsx
-│   └── sitemap.ts
-│
-└── src/                      # FSD architecture root
-    ├── widgets/              # Page-level section components (assemble features + entities)
-    ├── features/             # User-facing business capabilities (may include Client Components)
-    ├── entities/             # Core domain models, types, and unit UI
-    └── shared/               # Domain-agnostic utilities, shadcn components, config
-        ├── ui/               # shadcn/ui components (installed here by shadcn CLI)
-        ├── api/              # Base fetch client
-        ├── config/           # site.ts, env config
-        ├── lib/              # utils.ts (cn function)
-        └── types/            # Common type definitions
-```
-
-### FSD Layer Rules (Non-Negotiable)
-
-Dependency direction: `app → widgets → features → entities → shared`
-
-- **Upper layers may import from lower layers. Lower layers must NEVER import from upper layers.**
-- Each slice exposes a public API via `index.ts`. **Never import from internal paths across slice boundaries.**
-- Cross-feature imports are prohibited. Features communicate through shared entities or app-level orchestration.
-
-### Server Component Strategy
-
-- **All components default to React Server Components (RSC).**
-- `'use client'` is an architectural boundary, not a convenience toggle.
-- Client Components are only permitted when: browser APIs are required, React hooks (useState/useEffect) are needed, or real-time interactivity is required.
-- Push `'use client'` as far down the component tree as possible (leaf-node strategy).
-- Every `'use client'` boundary must have an inline comment explaining why.
-
-### Path Aliases
-
-```json
-{
-  "@/*": ["./*"],              // project root
-  "@/widgets/*": ["./src/widgets/*"],
-  "@/features/*": ["./src/features/*"],
-  "@/entities/*": ["./src/entities/*"],
-  "@/shared/*": ["./src/shared/*"]
-}
-```
-
-shadcn CLI alias: `@/shared/ui` for components, `@/shared/lib/utils` for cn().
-
-### Key Domain: Product (entities/product)
-
-The central domain entity is `Product` (원목마루 제품). All product-related UI, types, and API calls originate from `src/entities/product/`. The public API is exported from `src/entities/product/index.ts`.
-
-### shadcn/ui Usage
-
-- Components are installed to `src/shared/ui/` via `pnpm dlx shadcn add [component]`
-- `components.json` is configured with `rsc: true` and FSD-aligned aliases
-- Do NOT install shadcn components to `components/ui/` — this violates FSD structure
-
-### Image Optimization
-
-- `next/image` is mandatory for all product and content images
-- Formats: AVIF + WebP (configured in `next.config.ts`)
-- `sizes` attribute must be defined per component (not globally)
-- CSS background images are prohibited for content images
+## 출시 전 확인
+- 구 URL 301 연결: `/collection`, `/collection/Green%20Forest`, `/consult`
+- 구 사이트맵 `/sitemap.xml`이 `/sitemap-index.xml`로 바뀜: 네이버·구글에 다시 제출
+- 공유용 이미지 `public/og-default.jpg` 교체 (현재 레거시 로고, 1051x420)

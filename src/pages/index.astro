@@ -1,0 +1,58 @@
+---
+// 기본 세팅 확인용 임시 페이지. 구조 설계 단계에서 교체한다.
+import { Image, Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import logo from '@/assets/brand/logo.png';
+import JsonLd from '@/components/JsonLd.astro';
+import { company } from '@/config/company';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const products = await getCollection('products');
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: company.name,
+  alternateName: company.nameEn,
+  url: Astro.site,
+  logo: new URL(logo.src, Astro.site),
+  description: company.description,
+  foundingDate: company.foundingYear,
+  telephone: company.tel.replace(/^0/, '+82-'),
+  email: company.email,
+  address: {
+    '@type': 'PostalAddress',
+    addressCountry: 'KR',
+    addressRegion: company.address.region,
+    addressLocality: company.address.locality,
+    streetAddress: company.address.street,
+  },
+};
+---
+
+<BaseLayout>
+  <JsonLd slot="head" data={organization} />
+  <main class="mx-auto max-w-5xl px-6 py-16">
+    <Image src={logo} alt={company.name} width={200} priority />
+    <h1 class="mt-10 text-3xl font-semibold">기본 세팅 확인 페이지</h1>
+    <p class="mt-4">등록된 제품 {products.length}개</p>
+    <ul class="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+      {
+        products.slice(0, 4).map(({ data }) => (
+          <li>
+            <Picture
+              src={data.image}
+              alt={`${data.brand} ${data.species} ${data.color} 원목마루`}
+              formats={['avif', 'webp']}
+              width={400}
+              sizes="(min-width: 768px) 240px, 50vw"
+            />
+            <p class="mt-2 text-sm">
+              {data.species} {data.color}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</BaseLayout>

@@ -1,0 +1,42 @@
+---
+import '@/styles/global.css';
+import { company } from '@/config/company';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** public/ 기준 경로 또는 절대 URL */
+  ogImage?: string;
+}
+
+const { title, description = company.description, ogImage = '/og-default.jpg' } = Astro.props;
+const pageTitle = title ? `${title} | ${company.name}` : `${company.name} - 원목마루 전문 기업`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+
+    <meta name="naver-site-verification" content="3a5a0affbb37ef90ed9630e687070b77c9c5fac1" />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
