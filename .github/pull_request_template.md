@@ -30,4 +30,4 @@ closes #
 - [ ] `pnpm dev` 로컬 실행 확인
 - [ ] 모바일 / 태블릿 / 데스크톱 레이아웃 확인
 - [ ] TypeScript 타입 에러 없음 (`pnpm build`)
-- [ ] FSD 레이어 의존성 방향 준수
+- [ ] 테스트 통과 (`pnpm test`)

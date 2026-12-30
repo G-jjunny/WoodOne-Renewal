@@ -1,0 +1,15 @@
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import 'tailwindcss';
+
+/* 디자인 토큰. 색상·간격·제목 글꼴은 디자인 단계에서 추가한다. */
+@theme {
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Malgun Gothic', sans-serif;
+}
+
+@layer base {
+  html {
+    word-break: keep-all;
+  }
+}

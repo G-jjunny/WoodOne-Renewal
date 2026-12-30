@@ -1,36 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 우드원 홈페이지 리뉴얼
 
-## Getting Started
+원목마루 수입·유통사 우드원(woodone.co.kr)의 새 홈페이지입니다. Astro로 만든 정적 사이트이며 Netlify에 배포합니다.
 
-First, run the development server:
+## 시작하기
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+corepack enable      # 최초 1회. package.json에 고정된 pnpm 버전을 사용한다
+pnpm install         # 프로젝트 전용 Node 24도 함께 내려받는다
+pnpm dev             # http://localhost:4321
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npx pnpm`은 Node 버전 검사에 걸려 실패하므로 `pnpm`을 직접 실행합니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 명령어
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 명령 | 설명 |
+|---|---|
+| `pnpm dev` | 개발 서버 |
+| `pnpm build` | 타입 검사 후 `dist/`에 빌드 |
+| `pnpm preview` | 빌드 결과 확인 |
+| `pnpm test` | Playwright 테스트 (최초 1회 `pnpm exec playwright install chromium`) |
+| `pnpm lighthouse` | 성능·접근성·SEO 점수 검사 (빌드 후 실행) |
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+구조와 작업 규칙은 [CLAUDE.md](./CLAUDE.md)에 있습니다.
